@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photobooth Designer v0.12.2</title>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="interface.css?v=126.45.10.11">
+<link rel="stylesheet" href="color-selection.css">
+<link rel="stylesheet" href="freeform.css?v=126.45.7e.13">
+</head>
+<body>
+
+
+<header class="app-header">
+    <div class="app-brand">
+        <span class="brand-icon">P</span>
+        <strong>Photobooth Designer</strong>
+        <small>v0.12.2</small>
+    </div>
+    <div class="project-name">
+        <input id="designName" type="text"
+               value="Unbenannte Vorlage"
+               maxlength="120">
+    </div>
+</header>
+<nav class="menubar"><details class="menu"><summary>Datei</summary><div class="menu-panel"><button type="button" data-action="newDesign">Neue Vorlage</button>
+<button type="button" data-action="loadDesign">Meine Projekte …</button>
+<hr>
+<button type="button" data-action="saveDesign">Projekt speichern</button>
+<button id="projectSaveAs">Projekt speichern unter …</button>
+<button type="button" data-action="exportDesignPackage">Projekt exportieren</button>
+<hr>
+<button id="projectImportLocal">Projekt importieren</button>
+
+<hr><button id="importOverlay">
+            PNG importieren
+        </button><hr><button id="previewPNG">PNG-Vorschau</button><button id="exportPNG" class="primary">
+            PNG exportieren
+        </button><button id="exportCollageJSON"
+        title="Photobooth Collage-Daten exportieren">Collage-JSON exportieren</button>
+<hr>
+<button type="button" id="openTransferDialog">
+    An Photobooth übertragen …
+</button>
+</div></details><details class="menu"><summary>Bearbeiten</summary><div class="menu-panel"><button type="button" data-action="undo">Rückgängig</button><button type="button" data-action="redo">Wiederholen</button><hr><button id="selectAll">Alle auswählen</button><button type="button" data-action="duplicate">Duplizieren</button><button type="button" data-action="remove">Löschen</button><hr><button type="button" id="groupLayers" disabled>Gruppieren</button><button type="button" id="ungroupLayers" disabled>Gruppe auflösen</button></div></details><details class="menu"><summary>Vorlage</summary><div class="menu-panel">
+<button id="manageFonts" type="button">
+    Schriftarten …
+</button>
+<hr>
+<div class="menu-heading">Abmessungen</div><label class="menu-field">Breite<input id="width" type="number"
+               value="2400" min="100" max="8000"></label><label class="menu-field">Höhe<input id="height" type="number"
+               value="1600" min="100" max="8000"></label>
+<div class="orientation-controls">
+
+    <button id="orientationPortrait"
+            type="button"
+            title="Hochformat"
+            aria-pressed="false">
+
+        <svg viewBox="0 0 48 40">
+            <rect x="12" y="3" width="24" height="34" rx="2"/>
+        </svg>
+
+        <span>Hochformat</span>
+
+    </button>
+
+    <button id="orientationLandscape"
+            type="button"
+            title="Querformat"
+            aria-pressed="false">
+
+        <svg viewBox="0 0 48 40">
+            <rect x="4" y="8" width="40" height="24" rx="2"/>
+        </svg>
+
+        <span>Querformat</span>
+
+    </button>
+
+</div>
+<hr><div class="menu-heading">Hintergrund</div><label class="menu-field">Farbe<input id="background" type="color" value="#ffffff"></label><label class="menu-check"><input id="transparentBackground"
+                   type="checkbox">Transparent</label><button id="loadBackgroundImage">
+            Hintergrundbild laden
+        </button><button id="removeBackgroundImage" disabled>
+            Bild entfernen
+        </button><select id="backgroundImageMode" disabled>
+            <option value="contain">Einpassen</option>
+            <option value="cover" selected>Ausfüllen</option>
+            <option value="stretch">Strecken</option>
+        </select><label class="menu-field">Deckkraft<input id="backgroundImageOpacity"
+                   type="range"
+                   min="0" max="100"
+                   value="100" disabled></label><span id="backgroundImageOpacityValue">
+                100 %
+            </span><img id="menuBgThumbnail"
+     alt="Hintergrundbild"
+     hidden>
+<span id="backgroundImageName">
+            Kein Hintergrundbild
+        </span><hr><button id="analyzeOverlay">
+            Overlay analysieren
+        </button></div></details><details class="menu"><summary>Objekt</summary><div class="menu-panel"><button type="button" data-action="add">Rechteck hinzufügen</button><button type="button" data-action="addCircle">Kreis hinzufügen</button><button type="button" data-action="addEllipse">Oval hinzufügen</button>
+<button type="button" data-action="drawFreeform">
+    Freiform zeichnen …
+</button>
+<button type="button" data-action="addText">Text hinzufügen</button><button type="button" data-action="addImage">Grafik hinzufügen</button><hr>
+<div class="menu-heading">Spiegeln</div>
+<button type="button"
+        id="menuMirrorHorizontal"
+        data-action="mirrorHorizontal"
+        disabled>↔ Horizontal spiegeln</button>
+<button type="button"
+        id="menuMirrorVertical"
+        data-action="mirrorVertical"
+        disabled>↕ Vertikal spiegeln</button>
+<hr>
+<div class="menu-heading">Ausrichten</div><button id="alignLeft" title="Linksbündig">Linksbündig</button><button id="alignCenter" title="Horizontal zentrieren">Horizontal zentrieren</button><button id="alignRight" title="Rechtsbündig">Rechtsbündig</button><button id="alignTop" title="Oben ausrichten">Oben ausrichten</button><button id="alignMiddle" title="Vertikal zentrieren">Vertikal zentrieren</button><button id="alignBottom" title="Unten ausrichten">Unten ausrichten</button><button id="distributeH">Horizontal verteilen</button><button id="distributeV">Vertikal verteilen</button>
+<hr>
+<label class="menu-check">
+    <input id="alignGroupMembers" type="checkbox">
+    Gruppenmitglieder einzeln ausrichten
+</label>
+</div></details><details class="menu"><summary>Ansicht</summary><div class="menu-panel"><label class="menu-check"><input id="showGrid" type="checkbox">Raster</label><label class="menu-field">Rasterabstand<input id="gridSize" type="number"
+               min="10" max="500" value="100"></label><label class="menu-check"><input id="snapGrid" type="checkbox">Einrasten</label><label class="menu-check"><input id="showGuides" type="checkbox" checked>Hilfslinien</label><label class="menu-check"><input id="showOpeningContours"
+                   type="checkbox" checked>Öffnungskonturen</label><label class="menu-check"><input id="showPhotoFrames"
+                   type="checkbox" checked>Fotorahmen</label><hr><button id="theme">Hell / Dunkel</button><button id="toggleSidebar">Seitenleiste ein / aus</button></div></details>
+<details class="menu">
+    <summary>Hilfe</summary>
+    <div class="menu-panel">
+        <button id="helpShortcuts">Tastenkombinationen …</button>
+        <button id="helpGuide">Kurzanleitung …</button>
+        <hr>
+        <a class="menu-link"
+           href="https://github.com/micronano0/photobooth-designer"
+           target="_blank"
+           rel="noopener noreferrer">GitHub-Projektseite ↗</a>
+        <hr>
+        <button id="helpAbout">Über Photobooth Designer …</button>
+    </div>
+</details>
+<button type="button" class="menu-preview" data-action="previewPNG" title="PNG-Vorschau anzeigen">
+<svg width="19" height="19" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+    <circle cx="12" cy="12" r="3"/>
+</svg>
+<span>Vorschau</span>
+</button></nav><div class="quickbar"><button id="newDesign">Neu</button><button id="loadDesign">Öffnen</button><button id="saveDesign" class="primary">Speichern</button><span class="quick-separator"></span><button id="undo" disabled
+            title="Strg + Z">↶</button><button id="redo" disabled
+            title="Strg + Y">↷</button><span class="quick-separator"></span><button type="button" data-action="previewPNG">Vorschau</button><button id="exportDesignPackage"
+        title="Komplettes Vorlagenpaket exportieren">ZIP-Export</button></div><input id="designFile" type="file"
+           accept=".json,application/json" hidden><input id="overlayImportFile"
+               type="file"
+               accept="image/png"
+               hidden><input id="backgroundImageFile"
+               type="file"
+               accept="image/png,image/jpeg,image/webp"
+               hidden><input id="imageFile" type="file"
+           accept="image/png,image/jpeg,image/webp" hidden><div class="layout"><nav class="toolrail" aria-label="Werkzeuge"><button aria-label="Rechteck hinzufügen" title="Rechteck hinzufügen" id="add" class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/></svg></button><button aria-label="Kreis hinzufügen" title="Kreis hinzufügen" id="addCircle" class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></button><button aria-label="Oval hinzufügen" title="Oval hinzufügen" id="addEllipse" class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg></button>
+<button id="drawFreeform"
+        type="button"
+        class="primary"
+        aria-label="Freiform zeichnen"
+        aria-pressed="false"
+        title="Freiform zeichnen">
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.6"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M4 20l2-7L17 2l5 5L11 18z"/>
+        <path d="M6 13l5 5M4 20l7-2"/>
+    </svg>
+</button>
+<button aria-label="Text hinzufügen" title="Text hinzufügen" id="addText" class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 5v15M8 20h8M4 5v3M20 5v3"/></svg></button><button aria-label="Grafik hinzufügen" title="Grafik hinzufügen" id="addImage" class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <path d="m3 17 6-6 4 4 3-3 5 5"/></svg></button><hr><button aria-label="Duplizieren" title="Duplizieren" id="duplicate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/>
+        <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button aria-label="Löschen" title="Löschen" id="remove" class="danger"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></nav>
+
+    <div class="workspace">
+        <div class="stage">
+            <canvas id="canvas"></canvas>
+        </div>
+    </div>
+
+    <div id="sidebarResizer"
+         role="separator"
+         aria-label="Seitenleistenbreite verändern"
+         aria-orientation="vertical"
+         title="Ziehen: Breite ändern | Doppelklick: Standardbreite"
+         tabindex="0"></div>
+
+    <button id="sidebarCollapse"
+        type="button"
+        title="Seitenleiste ausblenden"
+        aria-label="Seitenleiste ausblenden"
+        aria-expanded="true">
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="m9 6 6 6-6 6"/>
+        </svg>
+    </button>
+
+    <aside class="sidebar">
+        
+    <h3 class="panel-heading">
+        <button type="button"
+                class="panel-toggle"
+                data-panel="layers"
+                aria-controls="layersPanel"
+                aria-expanded="true">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m9 6 6 6-6 6"/>
+            </svg>
+            <span>Ebenen</span>
+        </button>
+    </h3>
+    <div id="layersPanel" class="panel-content">
+    
+    <div id="layers"></div>
+    
+    
+
+    <div class="layer-tools">
+        
+        
+        
+        
+    </div>
+
+    </div>
+    <div id="panelResizer"
+         role="separator"
+         aria-label="Blockhöhe verändern"
+         aria-orientation="horizontal"
+         aria-controls="layersPanel propertiesPanel"
+         tabindex="0"
+         title="Ziehen: Höhe ändern | Doppelklick: Standardaufteilung">
+    </div>
+
+    <h3 class="panel-heading">
+        <button type="button"
+                class="panel-toggle"
+                data-panel="properties"
+                aria-controls="propertiesPanel"
+                aria-expanded="true">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m9 6 6 6-6 6"/>
+            </svg>
+            <span>Eigenschaften</span>
+        </button>
+    </h3>
+    <div id="propertiesPanel" class="panel-content">
+
+    <div id="backgroundProperties" hidden>
+
+        <h3>Hintergrund</h3>
+
+        <div class="property">
+            <label>Hintergrundfarbe</label>
+            <input id="bgColor" type="color" value="#ffffff">
+        </div>
+
+        <label class="bg-check">
+            <input id="bgTransparent" type="checkbox">
+            Transparenter Hintergrund
+        </label>
+
+        <hr>
+
+        <h3>Hintergrundbild</h3>
+
+        <div id="bgImagePreview">
+            <img id="bgThumbnail" alt="Hintergrundbild" hidden>
+            <span id="bgImageName">Kein Hintergrundbild</span>
+        </div>
+
+        <div class="bg-buttons">
+            <button id="bgLoad" type="button">Bild laden …</button>
+            <button id="bgRemove" type="button">Entfernen</button>
+        </div>
+
+        <div class="property">
+            <label>Bildanpassung</label>
+            <select id="bgMode">
+                <option value="contain">Einpassen</option>
+                <option value="cover">Ausfüllen</option>
+                <option value="stretch">Strecken</option>
+            </select>
+        </div>
+
+        <div class="property">
+            <label>Deckkraft</label>
+            <input id="bgOpacity" type="range"
+                   min="0" max="100" value="100">
+            <span id="bgOpacityValue">100 %</span>
+        </div>
+
+    </div>
+
+    <div id="objectProperties">
+
+    
+
+        <div class="property">
+            <label>X (Mitte)</label>
+            <input id="x" type="number" step="1">
+        </div>
+        <div class="property">
+            <label>Y (Mitte)</label>
+            <input id="y" type="number" step="1">
+        </div>
+        <div class="property">
+            <label>Breite</label>
+            <input id="ow" type="number" min="1">
+        </div>
+        <div class="property">
+            <label>Höhe</label>
+            <input id="oh" type="number" min="1">
+        </div>
+        <div class="property">
+            <label>Drehung (°)</label>
+            <input id="angle" type="number" step="1">
+        </div>
+
+        
+    
+    <div class="property">
+        <label>Spiegeln</label>
+        <div style="display:flex;gap:6px">
+            <button type="button"
+                    id="mirrorHorizontal"
+                    title="Horizontal spiegeln"
+                    style="flex:1"
+                    disabled>↔</button>
+            <button type="button"
+                    id="mirrorVertical"
+                    title="Vertikal spiegeln"
+                    style="flex:1"
+                    disabled>↕</button>
+        </div>
+    </div>
+
+    <div class="property" id="frameModeRow" hidden>
+        <label>Ausrichtung</label>
+        <select id="frameMode">
+            <option value="auto">Automatisch</option>
+            <option value="straight">Gerade</option>
+            <option value="minimum">Minimal</option>
+            <option value="manual">Manuell</option>
+        </select>
+    </div>
+
+    
+
+    <div id="appearance" hidden>
+        <hr>
+        <h3>Darstellung</h3>
+
+        <div class="property">
+            <label>Deckkraft (%)</label>
+            <input id="opacity" type="number"
+                   min="0" max="100" value="100">
+        </div>
+
+        <div class="property" id="fillRow">
+            <label>Farbe</label>
+            <input id="objectColor" type="color">
+        </div>
+    </div>
+
+    <div id="textProperties" hidden>
+        <hr>
+        <h3>Texteigenschaften</h3>
+
+        <textarea id="textContent" rows="3"></textarea>
+
+        <div class="property">
+            <label>Schriftart</label>
+            <select id="fontFamily" hidden>
+                <option>Arial</option>
+                <option>Verdana</option>
+                <option>Georgia</option>
+                <option>Times New Roman</option>
+                <option>Courier New</option>
+                <option>DejaVu Sans</option>
+                <option>DejaVu Serif</option>
+                <option>sans-serif</option>
+                <option>serif</option>
+                <option>monospace</option>
+            </select>
+
+            <div id="fontPicker">
+                <button id="fontPickerButton"
+                        type="button"
+                        aria-expanded="false">
+                    <span id="fontPickerValue">Arial</span>
+                    <span>▾</span>
+                </button>
+
+                <div id="fontPickerPanel" hidden>
+                    <input id="fontSearch"
+                           type="search"
+                           placeholder="Schriftart suchen ..."
+                           autocomplete="off">
+
+                    <div id="fontPickerList"></div>
+
+                    <div id="fontPickerCount"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="property">
+            <label>Schriftgröße (px)</label>
+            <input id="fontSize" type="number"
+                   min="1" max="2000">
+        </div>
+
+        <div class="text-tools">
+            <button id="bold"><b>F</b></button>
+            <button id="italic"><i>K</i></button>
+            <button id="underline"><u>U</u></button>
+        </div>
+
+        <div class="property">
+            <label>Ausrichtung</label>
+            <select id="textAlign">
+                <option value="left">Links</option>
+                <option value="center">Mittig</option>
+                <option value="right">Rechts</option>
+            </select>
+        </div>
+    </div>
+    
+
+        <hr>
+        <h3>Information</h3>
+        <p id="info">Kein Objekt ausgewählt</p>
+        <p>Fotoobjekte können direkt mit der Maus
+           verschoben, skaliert und gedreht werden.</p>
+    
+        </div>
+</div>
+    </aside>
+</div>
+
+<footer class="statusbar"><div id="status">Designer wird geladen ...</div>
+<div id="designStatistics">
+
+    <span id="statusDimensions"
+          title="Abmessungen der Vorlage">2400 × 1600 px</span>
+
+    <span class="status-stat"
+          title="Anzahl der Fotoplatzhalter">
+        <svg viewBox="0 0 24 24">
+            <path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>
+            <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span id="statusPhotos">0</span>
+    </span>
+
+    <span class="status-stat"
+          title="Anzahl der Textobjekte">
+        <svg viewBox="0 0 24 24">
+            <path d="M4 5V3h16v2M12 3v18M8 21h8"/>
+        </svg>
+        <span id="statusTexts">0</span>
+    </span>
+
+    <span class="status-stat"
+          title="Anzahl der Grafiken">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+        </svg>
+        <span id="statusImages">0</span>
+    </span>
+
+    <span class="status-stat"
+          title="Anzahl der ausgewählten Objekte">
+        <svg viewBox="0 0 24 24">
+            <path d="m4 4 7 17 2.5-7.5L21 11 4 4z"/>
+        </svg>
+        <span id="statusSelected">0</span>
+    </span>
+
+</div>
+<span id="historyStatus">0 Schritte</span><span id="saveStatus">Nicht gespeichert</span><label class="zoom-control">Zoom <select id="zoom">
+            <option value="fit" selected>An Fenster anpassen</option>
+            <option value="0.10">10 %</option>
+            <option value="0.25">25 %</option>
+            <option value="0.50">50 %</option>
+            <option value="0.75">75 %</option>
+            <option value="1">100 %</option>
+            <option value="1.50">150 %</option>
+            <option value="2">200 %</option>
+        </select></label></footer>
+
+
+
+<dialog id="overlayAnalysisDialog">
+    <form id="overlayAnalysisForm">
+        <h2>Overlay-Analyse</h2>
+
+        <p class="oa-description">
+            Einstellungen zur automatischen Erkennung
+            transparenter Fotoflächen.
+        </p>
+
+        <div class="oa-field">
+            <label for="oaAlpha">
+                Alpha-Grenzwert
+            </label>
+            <input id="oaAlpha" type="number"
+                   min="1" max="255" step="1"
+                   value="128" required>
+            <small>
+                Pixel unterhalb dieses Alpha-Wertes
+                gelten als transparent (1–255).
+            </small>
+        </div>
+
+        <div class="oa-field">
+            <label for="oaMinArea">
+                Minimale Fläche (%)
+            </label>
+            <input id="oaMinArea" type="number"
+                   min="0.01" max="100" step="0.01"
+                   value="0.5" required>
+            <small>
+                Kleinere transparente Bereiche werden
+                ignoriert. Bezogen auf die gesamte Vorlage.
+            </small>
+        </div>
+
+        <div class="oa-field">
+            <label for="oaOverlap">
+                Rahmenüberlappung (px je Seite)
+            </label>
+            <input id="oaOverlap" type="number"
+                   min="0" max="500" step="1"
+                   value="5" required>
+            <small>
+                Vergrößert Fotoobjekte über die
+                transparente Öffnung hinaus.
+            </small>
+        </div>
+
+        <label class="oa-checkbox">
+            <input id="oaIgnoreEdge" type="checkbox" checked>
+            Transparente Randbereiche ignorieren
+        </label>
+
+        <div class="oa-actions">
+            <button type="button" id="oaReset">
+                Standardwerte
+            </button>
+            <button type="button" id="oaCancel">
+                Abbrechen
+            </button>
+            <button type="submit" id="oaStart">
+                Analysieren und erstellen
+            </button>
+        </div>
+    </form>
+
+
+</dialog>
+
+
+
+
+
+
+<dialog id="exportPreviewDialog">
+    <div class="export-preview-header">
+        <strong>PNG-Exportvorschau</strong>
+        <span id="exportPreviewInfo"></span>
+        <button id="closeExportPreview">Schließen</button>
+    </div>
+
+    <div class="export-preview-content">
+        <img id="exportPreviewImage"
+             alt="Vorschau des PNG-Overlays">
+    </div>
+
+    <div class="export-preview-footer">
+        <span>Schachbrett = transparent</span>
+        <button id="savePreviewPNG" class="primary">
+            PNG herunterladen
+        </button>
+    </div>
+</dialog>
+
+
+<dialog id="saveChangesDialog" class="save-changes-dialog">
+    <form method="dialog">
+
+        <h2>Änderungen speichern?</h2>
+
+        <p>Das aktuelle Projekt enthält ungespeicherte Änderungen.</p>
+
+        <p>Möchtest du diese vor dem Projektwechsel speichern?</p>
+
+        <div class="save-changes-buttons">
+            <button value="cancel" autofocus>Abbrechen</button>
+            <button value="discard">Nicht speichern</button>
+            <button value="save" class="primary">Speichern</button>
+        </div>
+
+    </form>
+</dialog>
+
+<dialog id="projectDialog" class="project-dialog">
+
+    <h2 id="projectDialogTitle">Meine Projekte …</h2>
+
+    <div class="project-tabs">
+        <button id="projectAllTab">Alle Projekte</button>
+        <button id="projectRecentTab">Zuletzt geöffnet</button>
+    </div>
+
+    <input id="projectSearch"
+           type="search"
+           placeholder="Projekte suchen …"
+           autocomplete="off">
+
+    <div id="serverProjectList"></div>
+
+    <div class="project-dialog-footer">
+        <button id="projectRename" disabled>
+            Umbenennen
+        </button>
+
+        <button id="projectDelete" class="danger" disabled>
+            Löschen
+        </button>
+
+
+        <button id="projectClearRecent" hidden>
+            Verlauf leeren
+        </button>
+
+        <span class="project-spacer"></span>
+
+        <button id="projectCancel">Abbrechen</button>
+
+        <button id="projectOpenSelected"
+                class="primary" disabled>
+            Öffnen
+        </button>
+
+    </div>
+
+</dialog>
+
+
+<dialog id="fontManagerDialog" class="project-dialog">
+
+    <h2>Schriftartenverwaltung</h2>
+
+    <div class="font-manager-toolbar">
+        <button id="fontImport" class="primary">
+            Schriftarten importieren …
+        </button>
+
+        <button id="fontRefresh" title="Liste aktualisieren">
+            ↻
+        </button>
+    </div>
+
+    <input id="fontImportFiles"
+           type="file"
+           accept=".ttf,.otf,.woff,.woff2"
+           multiple hidden>
+
+    <input id="fontManagerSearch"
+           type="search"
+           placeholder="Schriftarten suchen …"
+           autocomplete="off">
+
+    <div class="font-manager-tabs">
+        <button id="fontTabAll">Alle</button>
+        <button id="fontTabSystem">System</button>
+        <button id="fontTabCustom">Eigene</button>
+    </div>
+
+    <div id="fontManagerList"></div>
+
+    <div id="fontManagerMessage" role="status"></div>
+
+    <div class="project-dialog-footer">
+        <span id="fontManagerCount"></span>
+        <span class="project-spacer"></span>
+        <button id="fontManagerClose">Schließen</button>
+    </div>
+
+</dialog>
+
+
+<dialog id="transferDialog" class="project-dialog">
+
+    <h2>An Photobooth übertragen</h2>
+
+    <form id="transferForm">
+
+        <p><strong>Übertragungsmodus</strong></p>
+
+        <div style="display:grid;gap:12px">
+
+            <label>
+                <input type="radio"
+                       name="transferMode"
+                       value="new"
+                       checked>
+                Neue Aktion erstellen
+            </label>
+
+            <label>
+                <input type="radio"
+                       name="transferMode"
+                       value="update">
+                Bestehende Aktion aktualisieren
+            </label>
+
+        </div>
+
+        <div id="transferNewFields" style="margin-top:16px">
+
+            <label for="transferName">Aktionsname</label>
+
+            <input id="transferName"
+                   type="text"
+                   maxlength="120"
+                   required
+                   style="width:100%;box-sizing:border-box">
+
+        </div>
+
+        <div id="transferUpdateFields"
+             hidden
+             style="margin-top:16px">
+
+            <label for="transferTarget">
+                Bestehende Aktion auswählen
+            </label>
+
+            <select id="transferTarget"
+                    disabled
+                    style="width:100%;box-sizing:border-box">
+                <option value="">Bitte auswählen …</option>
+            </select>
+
+            <p style="font-size:0.85em;opacity:0.75">
+                Die bisherige Vorlage wird ersetzt.
+                Aktionsname, Countdown und Auslöser
+                bleiben erhalten.
+            </p>
+
+        </div>
+
+        <p><strong>Aktionstyp</strong></p>
+
+        <div style="display:grid;gap:12px">
+
+            <label>
+                <input type="radio"
+                       name="transferKind"
+                       value="image">
+                Einzelbild
+            </label>
+
+            <label>
+                <input type="radio"
+                       name="transferKind"
+                       value="collage"
+                       checked>
+                Collage
+            </label>
+
+        </div>
+
+        <div style="margin-top:18px">
+
+            <label>
+                <input type="checkbox"
+                       id="transferLiveview">
+                Auch als LiveView-Rahmen verwenden
+            </label>
+
+            <p style="font-size:0.85em;opacity:0.75">
+                Ersetzt den bisherigen allgemeinen
+                LiveView-Rahmen. Die Spiegelungseinstellung
+                bleibt unverändert.
+            </p>
+
+        </div>
+
+        <p id="transferInfo"></p>
+
+        <p id="transferMessage"
+           role="status"
+           style="white-space:pre-wrap"></p>
+
+        <div class="project-dialog-footer">
+
+            <button type="button" id="cancelTransfer">
+                Abbrechen
+            </button>
+
+            <button type="submit"
+                    id="confirmTransfer"
+                    class="primary">
+                Übertragen
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script src="vendor/fabric.min.js"></script>
+<script src="designer.js?v=126.45.9.10"></script>
+<script src="background.js"></script>
+<script src="project-changes.js?v=126.45.10.5"></script>
+<script src="integration-api.js"></script>
+    <script src="fonts.js"></script>
+<script src="freeform-geometry.js?v=126.45.9.10"></script>
+<script src="freeform-softedge.js?v=126.45.8.7c.1"></script>
+<script src="autosave-db.js?v=126.45.10.5"></script>
+<script src="storage.js?v=126.45.10.5"></script>
+<script src="history.js?v=126.45.8.9c.4"></script>
+<script src="alignment.js"></script>
+<script src="layer-order.js"></script>
+<script src="layers.js"></script>
+<script src="export.js?v=126.45.8.9f.2"></script>
+<script src="overlay-import.js"></script>
+<script src="overlay-shapes.js"></script>
+<script src="overlay-analysis.js?v=126.45.8.54"></script>
+<script src="overlay-frames.js?v=126.45.8.54"></script>
+<script src="overlay-guides.js?v=126.45.8.28"></script>
+<script src="frame-modes.js?v=126.45.8.9e.1"></script>
+<script src="rotation-controls.js"></script>
+<script src="collage-export.js?v=126.45.8.9f.2"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="package-export.js?v=126.45.8.9f.2"></script>
+<script src="interface.js?v=126.45.6a.6d"></script>
+<script src="project-manager.js?v=126.45.8.9f.2"></script>
+<script src="package-import.js"></script>
+<script src="font-picker.js"></script>
+<script src="background-layer.js"></script>
+<script src="font-manager.js"></script>
+<script src="statusbar.js"></script>
+<script src="dimensions.js"></script>
+<script src="shortcuts.js"></script>
+<script src="help.js?v=126.45.10.11"></script>
+<script src="layer-thumbnails.js"></script>
+<script src="layer-state.js"></script>
+<script src="layer-groups.js"></script>
+<script src="layer-group-actions.js"></script>
+<script src="color-mask.js"></script>
+<script src="freeform-photo.js?v=126.45.4h"></script>
+<script src="color-selection.js"></script>
+<script src="object-mirror.js"></script>
+<script src="photo-union.js?v=126.45.8.28"></script>
+<script src="layer-context-menu.js?v=126.45.9.4"></script>
+<script src="layer-selection.js"></script>
+<script src="layer-group-view.js"></script>
+<script src="layer-group-transform.js?v=126.45.8.9d.2"></script>
+<script src="layer-group-selection.js"></script>
+<script src="layer-group-shortcuts.js"></script>
+<script src="template-transfer.js?v=126.45.8.9f.3"></script>
+
+<script src="freeform-simplification-client.js?v=126.45.6b.6c"></script>
+<script src="freeform-offset-client.js?v=126.45.7c.3b"></script>
+<script src="freeform-offset-transform.js?v=126.45.7d.3b"></script>
+<script src="freeform-offset-tools.js?v=126.45.7e.12b"></script>
+<script src="freeform-softedge-client.js?v=126.45.8.7c.1"></script>
+<script src="freeform-softedge-mask.js?v=126.45.9.10"></script>
+<script src="freeform-softedge-transform.js?v=126.45.9.10"></script>
+<script src="freeform-softedge-controller.js?v=126.45.8.9d.2"></script>
+<script src="freeform-softedge-events.js?v=126.45.8.9d.2"></script>
+<script src="freeform-softedge-tools.js?v=126.45.8.7c.1"></script>
+<script src="freeform-drawing.js?v=126.45.8.8c.4"></script>
+<script src="freeform-editing.js?v=126.45.9.10"></script>
+<script src="startup.js?v=126.45.10.5"></script>
+</body>
+</html>

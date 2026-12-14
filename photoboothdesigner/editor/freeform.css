@@ -1,0 +1,808 @@
+#freeformDrawingCanvas {
+    position: fixed;
+    z-index: 1000;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#freeformDrawingPanel {
+    position: fixed;
+    z-index: 1001;
+    top: 125px;
+    right: 18px;
+    width: 270px;
+    max-width: calc(100vw - 36px);
+    padding: 14px;
+    box-sizing: border-box;
+    background: #292d35;
+    color: #f2f2f2;
+    border: 1px solid #9b69cf;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+#freeformDrawingPanel[hidden],
+#freeformDrawingCanvas[hidden] {
+    display: none !important;
+}
+
+#freeformDrawingPanel h3 {
+    margin: 0 0 14px;
+}
+
+#freeformDrawingPanel label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+#freeformDrawingPanel select,
+#freeformDrawingPanel input[type="range"] {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#freeformDrawingPanel small {
+    display: block;
+    margin-top: 12px;
+    line-height: 1.6;
+    opacity: .8;
+}
+
+.freeform-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.freeform-actions button {
+    flex: 1;
+}
+
+#drawFreeform[aria-pressed="true"] {
+    background: #9b69cf;
+    color: white;
+}
+
+body.freeform-drawing .sidebar,
+body.freeform-drawing .quickbar,
+body.freeform-drawing .menubar,
+body.freeform-drawing .toolrail {
+    pointer-events: none;
+    opacity: .65;
+}
+
+
+/* Konturbearbeitung */
+
+#freeformEditingCanvas {
+    position: fixed;
+    z-index: 1000;
+    cursor: move;
+    touch-action: none;
+}
+
+#freeformEditingPanel {
+    position: fixed;
+    z-index: 1001;
+    top: 125px;
+    right: 18px;
+    width: 270px;
+    max-width: calc(100vw - 36px);
+    padding: 14px;
+    box-sizing: border-box;
+    background: #292d35;
+    color: #f2f2f2;
+    border: 1px solid #9b69cf;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+#freeformEditingPanel[hidden],
+#freeformEditingCanvas[hidden] {
+    display: none !important;
+}
+
+#freeformEditingPanel h3 {
+    margin: 0 0 14px;
+}
+
+#freeformEditingPanel label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+#freeformEditingPanel select,
+#freeformEditingPanel input[type="range"] {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#freeformEditingPanel small {
+    display: block;
+    margin-top: 12px;
+    line-height: 1.6;
+    opacity: .8;
+}
+
+
+
+/* Lokale Konturhistorie */
+
+#freeformEditHistoryInfo {
+    font-size: 12px;
+    text-align: center;
+    opacity: .8;
+    margin: 8px 0;
+}
+
+#freeformEditingPanel {
+    max-height: calc(100vh - 145px);
+    overflow-y: auto;
+}
+
+#freeformEditingPanel button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+
+/* Bezier-Kontrollgriffwerkzeuge */
+
+#freeformPointTools {
+    margin: 12px 0;
+    padding: 10px;
+    background: #20242b;
+    border: 1px solid #48505c;
+    border-radius: 6px;
+}
+
+#freeformPointTools[hidden] {
+    display: none !important;
+}
+
+#freeformPointTools label {
+    margin-top: 0;
+}
+
+#freeformPointMode {
+    min-height: 30px;
+}
+
+#freeformHandleInfo {
+    margin: 8px 0 0;
+    font-size: 11px;
+    text-align: center;
+    color: #b7c8dc;
+}
+
+#freeformPointTools select:disabled {
+    opacity: .4;
+}
+
+
+
+/* Tatsaechliche Konturglaettung */
+
+#freeformContourSmoothTools {
+    margin: 12px 0;
+    padding: 10px;
+    background: #20242b;
+    border: 1px solid #9b69cf;
+    border-radius: 6px;
+}
+
+#freeformContourSmoothTools[hidden] {
+    display: none !important;
+}
+
+#freeformContourSmoothTools strong {
+    color: #d3b5f2;
+}
+
+#freeformContourSmoothTools .freeform-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#freeformContourSmoothTools input[type="checkbox"] {
+    flex-shrink: 0;
+    accent-color: #9b69cf;
+}
+
+#freeformContourSmoothInfo {
+    font-size: 11px;
+    color: #b7c8dc;
+    line-height: 1.5;
+}
+
+
+/* Individueller Ankerpunktschutz */
+
+#freeformProtectionTools {
+    margin: 12px 0;
+    padding: 10px;
+    background: #20242b;
+    border: 1px solid #48505c;
+    border-radius: 6px;
+}
+
+#freeformProtectionTools strong {
+    color: #ffb74d;
+    font-size: 13px;
+}
+
+#freeformProtectionInfo {
+    margin: 8px 0 0;
+    font-size: 11px;
+    text-align: center;
+    color: #ffb74d;
+}
+
+#freeformProtectionTools .freeform-protection-help {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#freeformPointTools .freeform-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0 5px;
+    font-size: 12px;
+}
+
+#freeformPointProtected {
+    flex-shrink: 0;
+    accent-color: #ff9800;
+}
+
+#freeformPointTools .freeform-check:has(input:checked) {
+    color: #ffb74d;
+}
+
+#freeformPointProtected:disabled {
+    opacity: .4;
+}
+
+
+
+/* Integrierte Konturbearbeitung */
+
+body.freeform-editing .sidebar {
+    pointer-events: auto;
+    opacity: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.freeform-editing .sidebar > :not(#freeformEditingPanel) {
+    display: none !important;
+}
+
+body.freeform-editing #sidebarCollapse {
+    visibility: hidden;
+}
+
+#freeformEditingPanel {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0;
+    padding: 4px 8px 12px 2px;
+    background: transparent;
+    color: var(--ui-text);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    overflow-wrap: anywhere;
+}
+
+#freeformEditingPanel h3 {
+    color: var(--ui-text);
+    font-size: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+#freeformEditingPanel .freeform-actions button {
+    min-width: 0;
+    white-space: normal;
+}
+
+#freeformEditingPanel select {
+    min-width: 0;
+}
+
+#freeformProtectionTools,
+#freeformPointTools,
+#freeformContourSmoothTools,
+#freeformEditingHelp {
+    background: var(--ui-toolbar);
+    border: 1px solid var(--ui-border);
+    border-radius: 5px;
+}
+
+#freeformProtectionTools summary,
+#freeformEditingHelp summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    user-select: none;
+}
+
+#freeformProtectionTools summary {
+    color: #ffb74d;
+}
+
+#freeformEditingHelp {
+    margin-top: 12px;
+    padding: 10px;
+}
+
+#freeformEditingHelp small {
+    margin-top: 8px;
+}
+
+body.light #freeformProtectionTools summary,
+body.light #freeformProtectionInfo,
+body.light #freeformPointTools .freeform-check:has(input:checked) {
+    color: #a65c00;
+}
+
+body.light #freeformHandleInfo,
+body.light #freeformContourSmoothInfo {
+    color: var(--ui-text);
+}
+
+body.light #freeformContourSmoothTools strong {
+    color: #7945ad;
+}
+
+
+
+/* Kompakte integrierte Konturbearbeitung */
+
+#freeformEditingPanel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+    padding: 4px 2px 0;
+}
+
+#freeformEditingPanel > h3 {
+    flex: 0 0 auto;
+    margin: 0 0 8px;
+}
+
+#freeformEditingContent {
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    padding: 0 6px 8px 0;
+}
+
+#freeformEditingFooter {
+    flex: 0 0 auto;
+    padding: 10px 0 4px;
+    border-top: 1px solid var(--ui-border);
+}
+
+#freeformEditingFooter .freeform-actions {
+    margin-top: 0;
+}
+
+#freeformEditingFooter button {
+    min-height: 34px;
+}
+
+#freeformEditingPanel p {
+    margin: 7px 0;
+}
+
+#freeformEditingPanel label {
+    margin: 8px 0 4px;
+}
+
+#freeformEditingPanel .freeform-actions {
+    margin-top: 6px;
+}
+
+#freeformProtectionTools,
+#freeformPointTools,
+#freeformContourSmoothTools,
+#freeformEditingHelp {
+    margin: 8px 0;
+    padding: 8px;
+}
+
+#freeformProtectionInfo {
+    display: inline;
+    margin: 0 0 0 5px;
+    font-weight: normal;
+    font-size: 11px;
+}
+
+#freeformProtectionInfo::before {
+    content: "· ";
+}
+
+#freeformPointTools > strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+#freeformPointTools .freeform-check {
+    margin: 8px 0 4px;
+}
+
+#freeformProtectionTools .freeform-protection-help {
+    margin-top: 6px;
+}
+
+#freeformEditingPanel #freeformEditingFooter .freeform-actions {
+    margin-top: 0;
+}
+
+
+
+/* BEGIN CONTOUR SIMPLIFICATION */
+
+#freeformContourSimplifyTools[hidden] {
+    display: none !important;
+}
+
+#freeformContourSimplifyTools {
+    border: 1px solid rgba(155,105,207,0.45);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 8px 0;
+}
+
+#freeformContourSimplifyTools > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#freeformContourSimplifyStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#freeformContourSimplifyStats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 5px;
+    background: rgba(128,128,128,0.10);
+}
+
+#freeformContourSimplifyStats span {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#freeformContourSimplifyStats strong {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+#freeformContourSimplifyReduction,
+#freeformContourSimplifyInfo {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 6px 0;
+}
+
+#freeformContourSimplifyProgress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    accent-color: #9b69cf;
+    margin: 6px 0;
+}
+
+/* END CONTOUR SIMPLIFICATION */
+
+
+/* BEGIN FREEFORM DRAWING SIDEBAR */
+
+body.freeform-drawing-sidebar .sidebar {
+    pointer-events: auto;
+    opacity: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.freeform-drawing-sidebar .sidebar > :not(#freeformDrawingPanel) {
+    display: none !important;
+}
+
+body.freeform-drawing-sidebar #sidebarCollapse {
+    visibility: hidden;
+}
+
+#freeformDrawingPanel {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0;
+    padding: 4px 8px 12px 2px;
+    background: transparent;
+    color: var(--ui-text);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#freeformDrawingPanel > h3 {
+    flex: 0 0 auto;
+    margin: 0 0 8px;
+}
+
+#freeformDrawingContent {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+}
+
+#freeformDrawingFooter {
+    flex: 0 0 auto;
+    padding-top: 8px;
+}
+
+#freeformDrawingPanel label {
+    margin: 8px 0 5px;
+}
+
+#freeformDrawingPanel .freeform-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#freeformDrawingPanel .freeform-check input {
+    flex-shrink: 0;
+    accent-color: #9b69cf;
+}
+
+#freeformDrawingHelp {
+    margin-top: 12px;
+}
+
+#freeformDrawingHelp summary {
+    cursor: pointer;
+    font-size: 12px;
+}
+
+#freeformDrawingHelp small {
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+/* END FREEFORM DRAWING SIDEBAR */
+
+
+/* BEGIN DRAWING CONTOUR SMOOTHING */
+
+#freeformDrawSmoothTools[hidden] {
+    display: none !important;
+}
+
+#freeformDrawSmoothTools {
+    border: 1px solid rgba(155,105,207,0.45);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 8px 0;
+}
+
+#freeformDrawSmoothTools > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#freeformDrawSmoothInfo,
+#freeformDrawHistoryInfo {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 6px 0;
+}
+
+/* END DRAWING CONTOUR SMOOTHING */
+
+
+/* BEGIN DRAWING CONTOUR SIMPLIFICATION */
+
+#freeformDrawSimplifyTools[hidden] {
+    display: none !important;
+}
+
+#freeformDrawSimplifyTools {
+    border: 1px solid rgba(155,105,207,0.45);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 8px 0;
+}
+
+#freeformDrawSimplifyTools > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#freeformDrawSimplifyStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#freeformDrawSimplifyStats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 5px;
+    background: rgba(128,128,128,0.10);
+}
+
+#freeformDrawSimplifyStats span {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#freeformDrawSimplifyStats strong {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+#freeformDrawSimplifyReduction,
+#freeformDrawSimplifyInfo {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 6px 0;
+}
+
+#freeformDrawSimplifyProgress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    accent-color: #9b69cf;
+    margin: 6px 0;
+}
+
+/* END DRAWING CONTOUR SIMPLIFICATION */
+
+
+/* BEGIN FREEFORM OFFSET TOOLS */
+
+.freeform-offset-tools[hidden] {
+    display: none !important;
+}
+
+.freeform-offset-tools {
+    border: 1px solid rgba(155,105,207,0.45);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 8px 0;
+    min-width: 0;
+}
+
+.freeform-offset-tools > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.freeform-offset-tools > label {
+    display: block;
+    margin: 8px 0 4px;
+}
+
+.freeform-offset-distance {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.freeform-offset-distance input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
+}
+
+.freeform-offset-tools input[type="range"] {
+    width: 100%;
+    accent-color: #9b69cf;
+}
+
+.freeform-offset-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    opacity: 0.75;
+    margin-bottom: 8px;
+}
+
+.freeform-offset-tools select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.freeform-offset-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-top: 6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: rgba(128,128,128,0.10);
+}
+
+.freeform-offset-stats > div {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.freeform-offset-stats span {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.freeform-offset-stats strong {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.freeform-offset-info {
+    color: #ff7777;
+    font-weight: 500;
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 6px 0;
+    overflow-wrap: anywhere;
+}
+
+
+
+
+
+.freeform-offset-info:empty,
+#freeformEditingInfo[hidden],
+#freeformDrawingInfo[hidden] {
+    display: none !important;
+}
+
+/* END FREEFORM OFFSET TOOLS */
