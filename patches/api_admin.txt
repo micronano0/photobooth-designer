@@ -1,0 +1,9 @@
+
+# BEGIN PHOTOBOOTH DESIGNER
+from photoboothdesigner.designer_admin import router as designer_router
+
+router.include_router(
+    designer_router,
+    dependencies=[Depends(get_current_active_user)]
+)
+# END PHOTOBOOTH DESIGNER

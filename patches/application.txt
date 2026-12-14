@@ -1,0 +1,13 @@
+    # BEGIN PHOTOBOOTH DESIGNER
+    from photoboothdesigner import __file__ as designer_module_file
+
+    _app.mount(
+        "/photobooth-designer",
+        StaticFiles(
+            directory=Path(designer_module_file).resolve().parent / "editor",
+            html=True
+        ),
+        name="photobooth_designer"
+    )
+    # END PHOTOBOOTH DESIGNER
+

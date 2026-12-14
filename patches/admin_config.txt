@@ -1,0 +1,138 @@
+
+/* BEGIN PHOTOBOOTH DESIGNER */
+
+import {
+    u as pdTeleport,
+    B as pdH,
+    it as pdUnmount
+} from "./runtime-core.esm-bundler-DTnvIjeT.js";
+
+const pdOriginalSetup = Vh.setup;
+
+Vh.setup = function(...args) {
+    const originalRender = pdOriginalSetup.apply(this, args);
+
+    const target = I(null);
+    const enabled = I(false);
+
+    let observer;
+    let active = true;
+    let lastList = null;
+    let requestId = 0;
+
+    function selected() {
+        return location.hash.split("?")[0] ===
+            "#/admin/config/photoboothdesigner.photoboothdesigner";
+    }
+
+    function updateTarget() {
+        const list = selected()
+            ? document.querySelector(
+                "#config-page .q-page .q-card.group"
+              )
+            : null;
+
+        if (list !== lastList) {
+            lastList = list;
+            target.value = list;
+
+            if (list) {
+                updateEnabled();
+            } else {
+                enabled.value = false;
+                ++requestId;
+            }
+        }
+    }
+
+    async function updateEnabled() {
+        const id = ++requestId;
+
+        if (!selected()) {
+            enabled.value = false;
+            return;
+        }
+
+        try {
+            const response = await Oe(
+                "/api/admin/config/photoboothdesigner.photoboothdesigner"
+            );
+
+            if (!response.ok) {
+                throw new Error("Configuration unavailable");
+            }
+
+            const config = await response.json();
+
+            if (active && id === requestId && selected()) {
+                enabled.value =
+                    config.common.plugin_enabled === true;
+            }
+        } catch {
+            if (active && id === requestId) {
+                enabled.value = false;
+            }
+        }
+    }
+
+    let timer;
+
+    function onChange() {
+        clearTimeout(timer);
+        timer = setTimeout(updateEnabled, 500);
+    }
+
+    j(() => {
+        observer = new MutationObserver(updateTarget);
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        window.addEventListener("hashchange", updateTarget);
+        window.addEventListener("hashchange", updateEnabled);
+        document.addEventListener("click", onChange, true);
+        document.addEventListener("change", onChange, true);
+
+        updateTarget();
+        updateEnabled();
+    });
+
+    pdUnmount(() => {
+        active = false;
+        clearTimeout(timer);
+        observer?.disconnect();
+
+        window.removeEventListener("hashchange", updateTarget);
+        window.removeEventListener("hashchange", updateEnabled);
+        document.removeEventListener("click", onChange, true);
+        document.removeEventListener("change", onChange, true);
+    });
+
+    return function(...renderArgs) {
+        const original = originalRender.apply(this, renderArgs);
+
+        return pdH("div", null, [
+            original,
+            target.value
+                ? pdH(pdTeleport, {to: target.value}, [
+                    pdH("div", {class: "q-pa-md"}, [
+                        pdH(G, {
+                            color: "green",
+                            icon: "sym_o_design_services",
+                            label: "Designer starten",
+                            disable: !enabled.value,
+                            onClick: () => {
+                                location.hash =
+                                    "/admin/photobooth-designer";
+                            }
+                        })
+                    ])
+                  ])
+                : null
+        ]);
+    };
+};
+
+/* END PHOTOBOOTH DESIGNER */
