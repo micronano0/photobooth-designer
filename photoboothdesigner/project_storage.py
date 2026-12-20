@@ -29,7 +29,7 @@ def font_catalog():
 
 
 
-ROOT = Path.home() / "photobooth-data" / "photobooth-designer"
+ROOT = Path.cwd().resolve() / "photobooth-designer"
 SRC = ROOT / "src"
 PROJECTS = ROOT / "projects"
 RECENT = PROJECTS / "recent.json"
@@ -37,7 +37,7 @@ RECENT = PROJECTS / "recent.json"
 MAX_SIZE = 100 * 1024 * 1024
 LOCK = threading.RLock()
 
-PROJECTS.mkdir(mode=0o700, exist_ok=True)
+PROJECTS.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 
 def timestamp():

@@ -1003,7 +1003,7 @@
             <div class="help-about-brand">
                 <div class="help-about-logo">P</div>
                 <h2>Photobooth Designer</h2>
-                <p>Version 0.12.2</p>
+                <p>Version 0.12.3</p>
             </div>
 
             <p>
@@ -1042,7 +1042,7 @@
             </table>
 
             <p class="help-note">
-                Photobooth Designer 0.12.2 ist für die
+                Photobooth Designer 0.12.3 ist für die
                 Integration in Photobooth-App 9.0.0
                 vorgesehen.
             </p>

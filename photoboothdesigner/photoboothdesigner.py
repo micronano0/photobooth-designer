@@ -31,7 +31,7 @@ class Photoboothdesigner(BasePlugin[PhotoboothDesignerConfig]):
             logger.info("[PhotoboothDesigner] Deaktiviert.")
             return
 
-        logger.info("[PhotoboothDesigner] v0.12.2 gestartet.")
+        logger.info("[PhotoboothDesigner] v0.12.3 gestartet.")
 
     @hookimpl
     def stop(self):

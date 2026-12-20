@@ -469,7 +469,7 @@ def store_overlay(transfer, data_root=None):
     root = (
         Path(data_root)
         if data_root is not None
-        else Path.home() / "photobooth-data"
+        else Path.cwd()
     ).resolve()
 
     relative_dir = (

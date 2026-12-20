@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-CUSTOM_FONTS = Path.home() / "photobooth-data" / "photobooth-designer" / "fonts"
+CUSTOM_FONTS = Path.cwd().resolve() / "photobooth-designer" / "fonts"
 
 SUPPORTED = {
     ".ttf", ".otf", ".woff", ".woff2"

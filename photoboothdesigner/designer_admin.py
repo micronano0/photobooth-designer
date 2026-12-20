@@ -26,7 +26,7 @@ router = APIRouter(
 def designer_status():
     return {
         "name": "Photobooth Designer",
-        "version": "0.12.2",
+        "version": "0.12.3",
         "integration": "native",
         "status": "ready"
     }
