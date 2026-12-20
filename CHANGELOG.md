@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.12.3 – 2026-12-20
+
+### Improvements
+
+- Improved compatibility with the original Photobooth App 9.0.0.
+- Dynamic detection of the Photobooth data directory.
+- Improved storage handling for projects, custom fonts and transferred templates.
+- Support for selecting an alternative systemd user service.
+- Improved installation, uninstallation and rollback handling.
+- Improved compatibility with other Photobooth plugins.
+- Shortened administration menu entry: **Designer**.
+- Updated integrated help and German and English documentation.
+
+### Validation
+
+- 23 automated tests passed.
+- 10 individual practical tests passed.
+- 12 combined practical tests passed.
+- Byte-for-byte restoration of the original Photobooth files verified.
+- Existing user projects and configuration retained.
+- Final release archive installation verified.
+
+### Plugin compatibility
+
+Successfully tested together with:
+
+- OverlayAnalyzer 1.0.1
+- Live Collage Preview 1.0.1
+- Capture Recovery 0.1.2
+
+Recommended installation order: OverlayAnalyzer → Designer → Live Collage → Capture Recovery.
+
+Uninstall in reverse order.
+
+### Upgrade
+
+Uninstall the previous version before installing v0.12.3.
+
+Clear the browser cache and restart the browser after installation, updating or uninstallation.
+
+This release has been tested on Debian x86-64 with Photobooth App 9.0.0. ARM64 retesting is pending.
+
+---
 All notable changes to Photobooth Designer are documented in this file.
 
 Versions prior to 0.12.2 were internal development milestones. Version 0.12.2 is the first planned public release. The earlier entries below summarize development milestones rather than previously published GitHub releases.
