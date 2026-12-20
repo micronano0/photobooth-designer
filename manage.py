@@ -7,24 +7,63 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
+import urllib.error
 
 from datetime import datetime
 from pathlib import Path
 
 
-VERSION = "0.12.2"
+VERSION = "0.12.3"
 SUPPORTED = "9.0.0"
 
 ROOT = Path(__file__).resolve().parent
 HOME = Path.home()
 
-DATA = HOME / "photobooth-data"
-PLUGIN = DATA / "plugins/photoboothdesigner"
-USERDATA = DATA / "photobooth-designer"
-
 SERVICE = "photobooth-app.service"
 
-BACKUPS = HOME / "photobooth-designer-backups"
+DATA = None
+PLUGIN = None
+USERDATA = None
+BACKUPS = None
+
+
+def configure_environment(service_name):
+    global SERVICE, DATA, PLUGIN, USERDATA, BACKUPS
+
+    SERVICE = service_name
+
+    result = run(
+        "systemctl", "--user", "show",
+        SERVICE, "-p", "WorkingDirectory", "--value",
+        capture_output=True,
+        text=True
+    )
+
+    directory = result.stdout.strip()
+
+    if not directory or not Path(directory).is_absolute():
+        raise RuntimeError(
+            "Photobooth-Datenverzeichnis nicht erkannt."
+        )
+
+    DATA = Path(directory).resolve()
+
+    if not (DATA / "config/config.json").is_file():
+        raise RuntimeError(
+            f"Keine Photobooth-Konfiguration in {DATA}"
+        )
+
+    PLUGIN = DATA / "plugins/photoboothdesigner"
+    USERDATA = DATA / "photobooth-designer"
+    BACKUPS = DATA / "backup/photobooth-designer"
+
+    print(f"Dienst: {SERVICE}")
+    print(f"Datenverzeichnis: {DATA}")
+    print(f"Plugin-Verzeichnis: {PLUGIN}")
+    print(f"Designer-Daten: {USERDATA}")
+    print(f"Sicherungen: {BACKUPS}")
+
 
 ROUTE = (
     "{name:`photobooth-designer`,"
@@ -196,71 +235,118 @@ def strip_patch(text, pattern):
     return cleaned
 
 
+def apply_block(text, block, installing, anchor=None):
+
+    count = text.count(block)
+
+    if count > 1:
+        raise RuntimeError(
+            "Designer-Patch mehrfach vorhanden."
+        )
+
+    if count == 1:
+        return text if installing else text.replace(block, "", 1)
+
+    if (
+        "BEGIN PHOTOBOOTH DESIGNER" in text
+        or "END PHOTOBOOTH DESIGNER" in text
+    ):
+        raise RuntimeError(
+            "Abweichender Designer-Patch vorhanden. "
+            "Bitte bisherige Version zuerst deinstallieren."
+        )
+
+    if not installing:
+        return text
+
+    if anchor is None:
+        return text + block
+
+    if text.count(anchor) != 1:
+        raise RuntimeError(
+            "Designer-Patchposition unbekannt."
+        )
+
+    return text.replace(anchor, block + anchor, 1)
+
+
 def prepare(paths, installing):
 
     changes = {}
 
-    application = strip_patch(
-        paths["application"].read_text(),
-        PY_MARKERS
+    application = paths["application"].read_bytes().decode("utf-8")
+    api = paths["api"].read_bytes().decode("utf-8")
+    admin = paths["admin"].read_bytes().decode("utf-8")
+    index = paths["index"].read_bytes().decode("utf-8")
+
+    application_block = (
+        (ROOT / "patches/application.txt").read_text().rstrip()
+        + "\n\n"
     )
 
-    api = strip_patch(
-        paths["api"].read_text(),
-        PY_MARKERS
+    api_block = (
+        "\n\n"
+        + (ROOT / "patches/api_admin.txt").read_text().strip()
+        + "\n"
     )
 
-    admin = strip_patch(
-        paths["admin"].read_text(),
-        JS_MARKERS
+    admin_block = (
+        "\n\n"
+        + (ROOT / "patches/admin_config.txt").read_text().strip()
+        + "\n"
     )
 
-    index = paths["index"].read_text()
+    application = apply_block(
+        application,
+        application_block,
+        installing,
+        "    # serve the spa #"
+    )
 
-    if index.count(ROUTE) > 1:
+    api = apply_block(api, api_block, installing)
+    label_original = 'e.replace(/_/g,` `).split(`.`).pop()'
+    label_prefix = 'e===`photoboothdesigner.photoboothdesigner`?`Designer`:'
+    label_patched = label_prefix + label_original
+
+    if installing:
+        if admin.count(label_patched) == 0:
+            if admin.count(label_original) != 1:
+                raise RuntimeError(
+                    "Designer-Menueposition unbekannt."
+                )
+
+            admin = admin.replace(
+                label_original, label_patched, 1
+            )
+
+        elif admin.count(label_patched) != 1:
+            raise RuntimeError(
+                "Designer-Menuepatch mehrfach vorhanden."
+            )
+
+    else:
+        if admin.count(label_prefix) > 1:
+            raise RuntimeError(
+                "Designer-Menuepatch mehrfach vorhanden."
+            )
+
+        admin = admin.replace(label_prefix, "", 1)
+
+    admin = apply_block(admin, admin_block, installing)
+
+    route_count = index.count(ROUTE)
+
+    if route_count > 1:
         raise RuntimeError(
             "Designer-Route mehrfach vorhanden."
         )
 
-    index = index.replace(ROUTE, "")
+    if installing and route_count == 0:
 
-    if "AdminPhotoboothDesignerPage.js" in index:
-        raise RuntimeError(
-            "Unbekannte Designer-Routendefinition."
-        )
-
-    if installing:
-
-        anchor = "    # serve the spa #"
-
-        if application.count(anchor) != 1:
+        if "AdminPhotoboothDesignerPage.js" in index:
             raise RuntimeError(
-                "Application-Patchposition unbekannt."
+                "Unbekannte Designer-Routendefinition."
             )
-
-        application = application.replace(
-            anchor,
-            (ROOT / "patches/application.txt")
-                .read_text().rstrip()
-            + "\n\n"
-            + anchor
-        )
-
-        api = (
-            api.rstrip()
-            + "\n\n"
-            + (ROOT / "patches/api_admin.txt")
-                .read_text().strip()
-            + "\n"
-        )
-
-        admin = (
-            admin.rstrip()
-            + "\n\n"
-            + (ROOT / "patches/admin_config.txt")
-                .read_text().strip()
-            + "\n"
-        )
 
         if index.count(ROUTE_ANCHOR) != 1:
             raise RuntimeError(
@@ -269,14 +355,23 @@ def prepare(paths, installing):
 
         index = index.replace(
             ROUTE_ANCHOR,
-            ROUTE + ROUTE_ANCHOR
+            ROUTE + ROUTE_ANCHOR,
+            1
         )
 
+    elif not installing and route_count == 1:
+        index = index.replace(ROUTE, "", 1)
+
+    elif not installing and "AdminPhotoboothDesignerPage.js" in index:
+        raise RuntimeError(
+            "Unbekannte Designer-Routendefinition."
+        )
+
+    if installing:
         changes[paths["page"]] = (
             ROOT / "photoboothdesigner/frontend/"
             "AdminPhotoboothDesignerPage.js"
         ).read_text()
-
     else:
         changes[paths["page"]] = None
 
@@ -335,13 +430,64 @@ def restore(paths, directory):
         shutil.copytree(source, PLUGIN)
 
 
-def check_service():
+def detect_port():
 
-    time.sleep(5)
+    result = run(
+        "systemctl", "--user", "show",
+        SERVICE, "-p", "ExecStart", "--value",
+        capture_output=True,
+        text=True
+    )
 
-    run(
-        "systemctl", "--user",
-        "is-active", "--quiet", SERVICE
+    match = re.search(
+        r"--port(?:=|\s+)(\d+)",
+        result.stdout
+    )
+
+    return int(match.group(1)) if match else 8000
+
+
+def check_service(installing=None):
+
+    port = detect_port()
+
+    base = f"http://127.0.0.1:{port}"
+
+    if installing is None:
+        url = base + "/"
+        expected = {200}
+    else:
+        url = base + "/api/admin/photobooth-designer/status"
+        expected = {401} if installing else {404, 405}
+
+    print("Dienst/API-Pruefung:", url)
+
+    code = 0
+
+    for attempt in range(45):
+
+        active = subprocess.run(
+            ["systemctl", "--user",
+             "is-active", "--quiet", SERVICE]
+        ).returncode == 0
+
+        if active:
+            try:
+                with urllib.request.urlopen(url, timeout=2) as response:
+                    code = response.status
+            except urllib.error.HTTPError as error:
+                code = error.code
+            except OSError:
+                code = 0
+
+            if code in expected:
+                print(f"OK - Dienst aktiv, HTTP {code}")
+                return
+
+        time.sleep(1)
+
+    raise RuntimeError(
+        f"Dienst/API-Pruefung fehlgeschlagen: HTTP {code}"
     )
 
 
@@ -410,13 +556,13 @@ def execute(installing):
             if content is None:
                 path.unlink(missing_ok=True)
             else:
-                path.write_text(content)
+                path.write_bytes(content.encode("utf-8"))
 
         if not installing and PLUGIN.exists():
             shutil.rmtree(PLUGIN)
 
         service("start")
-        check_service()
+        check_service(installing)
 
     except BaseException:
 
@@ -453,7 +599,15 @@ def main():
         choices=["install", "uninstall", "check"]
     )
 
+    parser.add_argument(
+        "--service",
+        default="photobooth-app.service",
+        help="Photobooth-Systemd-Benutzerdienst"
+    )
+
     args = parser.parse_args()
+
+    configure_environment(args.service)
 
     if args.action == "check":
 
